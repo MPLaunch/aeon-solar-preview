@@ -66,9 +66,10 @@ var keys=C.stills.map(function(s){return[+s.slice(0,2)*60+ +s.slice(2),s]}),nigh
 function mix(t){for(var i=1;i<keys.length-1&&keys[i][0]<t;)i++;var a=keys[i-1],b=keys[i],u=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));return[a[1],b[1],u*u*(3-2*u)]}
 function near(t){var m=mix(t);return m[2]<.5?m[0]:m[1]}
 function draw(dt){if(film){if(film.readyState>=2&&!film.seeking){cx.globalAlpha=settle<=1||!run&&settle>90?1:1-Math.exp(-dt/42);cx.drawImage(film,0,0,cv.width,cv.height)}}
-  else{var m=mix(cur);cx.globalAlpha=1;cx.drawImage(pics[m[0]],0,0,cv.width,cv.height);if(m[2]>0&&m[0]!==m[1]){cx.globalAlpha=m[2];cx.drawImage(pics[m[1]],0,0,cv.width,cv.height)}}
+  else{var m=mix(cur),a=pics[m[0]],b=pics[m[1]];if(!a)return; /* the phone was turned: the other set of pictures is still loading */
+  cx.globalAlpha=1;cx.drawImage(a,0,0,cv.width,cv.height);if(b&&m[2]>0&&m[0]!==m[1]){cx.globalAlpha=m[2];cx.drawImage(b,0,0,cv.width,cv.height)}}
   cx.globalAlpha=1;if(!cv.classList.contains("on")&&(!film||film.readyState>=2))cv.classList.add("on")}
-function seek(){if(!film||film.seeking)return;var n=C.frames||102,i=Math.round((cur-A)/(Z-A)*(n-1)),w=film.duration*(i+.5)/n;if(i!==sought){sought=i;film.currentTime=w;settle=Math.max(settle,24)}}
+function seek(){if(!film||film.seeking)return;var n=C.frames||103,i=Math.round((cur-A)/(Z-A)*(n-1)),w=film.duration*(i+.5)/n;if(i!==sought){sought=i;film.currentTime=w;settle=Math.max(settle,24)}}
 function loop(now){raf=0;var dt=Math.min(120,now-(last||now-16));last=now;
   if(run){run.p+=dt/run.ms;run.n++;run.sum+=dt;if(run.n===14&&run.sum/14>100)run.p=1;var u=Math.min(1,run.p),e=.5-Math.cos(Math.PI*u)/2;e=e*.6+u*.4;cur=run.from+(run.to-run.from)*e;range.value=cur;
     if(u>=1){cur=run.to;range.value=cur;say(run.label,true);stop();settle=26}else say(Math.round(cur/10)*10)}
